@@ -32,7 +32,7 @@
 
   // All charts in the new dashboard use the same learner-level Query Table.
   const criteria = '"TC | Learner Dashboard Data"."Contact Email"=\'' + email + '\'';
-  const dashboardURL = new URL('https://analytics.zoho.com/open-view/2603906000009030004');
+  const dashboardURL = new URL('https://analytics.zoho.com/open-view/2603906000009030004/bc4837e5491a6487bab5403282cec59b5fe193b316774434ad8ca9b9c63b7697');
   dashboardURL.searchParams.set('ZOHO_CRITERIA', criteria);
 
   const frame = document.createElement('iframe');
