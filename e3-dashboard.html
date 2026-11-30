@@ -1,80 +1,50 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <title>Learner Dashboard</title>
-    <style>
-      html, body {
-        margin: 0;
-        padding: 0;
-        height: 100%;
-        font-family: Arial, sans-serif;
-      }
-      #dashboard-container {
-        width: 100%;
-        height: 100vh;
-        box-sizing: border-box;
-      }
-      #dashboard-frame {
-        width: 100%;
-        height: 100%;
-        border: 0;
-      }
-      #message {
-        padding: 20px;
-        font-size: 18px;
-      }
-    </style>
-  </head>
-  <body>
-
-    <div id="dashboard-container">
-      <div id="message">Loading your personalized dashboard…</div>
-    </div>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>E3 Productivity Lab - Learner Progress</title>
+  <style>
+    html,body{margin:0;padding:0;width:100%;height:100%;font-family:Arial,sans-serif;background:#fff}
+    #dashboard-container{width:100%;height:100vh;min-height:540px}
+    #dashboard-frame{display:block;border:0;width:100%;height:100%}
+    #message{display:none;max-width:680px;margin:36px auto;padding:18px 22px;color:#333;font-size:16px;line-height:1.5}
+    #message.error{display:block}
+  </style>
+</head>
+<body>
+  <main id="dashboard-container" aria-label="Learner progress dashboard">
+    <div id="message" role="status">Loading your learner dashboard...</div>
+  </main>
 <script>
-  (function () {
-    // 1) Get learner email from URL: ?email=learner@example.com
-    const params = new URLSearchParams(window.location.search);
-    const rawEmail = params.get("email");
+(function () {
+  'use strict';
+  // TrainerCentral embed passes ?email=tcEmail (its own signed-in learner's email).
+  // This is presentation filtering, not access control. Restrict Analytics sharing separately.
+  const email = (new URLSearchParams(window.location.search).get('email') || '').trim().toLowerCase();
+  const message = document.getElementById('message');
+  const showError = (txt) => { message.textContent = txt; message.className = 'error'; };
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) {
+    showError('Your learner email was not provided correctly. Open this page from your TrainerCentral course.');
+    return;
+  }
 
-    if (!rawEmail) {
-      document.getElementById("message").innerText =
-        "Error: No learner email provided.";
-      return;
-    }
+  // All charts in the new dashboard use the same learner-level Query Table.
+  const criteria = '"TC | Learner Dashboard Data"."Contact Email"=\'' + email + '\'';
+  const dashboardURL = new URL('https://analytics.zoho.com/open-view/2603906000009030004');
+  dashboardURL.searchParams.set('ZOHO_CRITERIA', criteria);
 
-    // 2) Normalize + escape for Zoho criteria (avoid breaking quotes)
-    //    Also trim just in case TC or the browser includes whitespace.
-    const email = rawEmail.trim().replace(/'/g, "\\'");
-
-    // 3) Build ZOHO_CRITERIA string (NO spaces around '=')
-    //    IMPORTANT: Keep the format exactly:
-    //    "Survey Responses"."Contact Email"='email@domain.com'
-    const criteria = `"Survey Responses"."Contact Email"='${email}'`;
-
-    // 4) URL-encode the criteria for use in the Zoho URL
-    const encodedCriteria = encodeURIComponent(criteria);
-
-    // 5) Build the final Zoho dashboard URL
-    const base =
-      "https://analytics.zoho.com/open-view/2603906000004171130";
-
-    // Use URL + URLSearchParams to avoid accidental formatting/encoding issues
-    const url = new URL(base);
-    url.searchParams.set("ZOHO_CRITERIA", criteria);
-
-    // 6) Create the iframe for Zoho Analytics
-    const iframe = document.createElement("iframe");
-    iframe.id = "dashboard-frame";
-    iframe.src = url.toString();
-    iframe.setAttribute("frameborder", "0");
-    iframe.setAttribute("allowfullscreen", "true");
-
-    // 7) Insert the iframe into the page
-    const container = document.getElementById("dashboard-container");
-    container.innerHTML = "";
-    container.appendChild(iframe);
-  })();
+  const frame = document.createElement('iframe');
+  frame.id = 'dashboard-frame';
+  frame.title = 'E3 Productivity Lab - Your Learner Progress';
+  frame.src = dashboardURL.toString();
+  frame.referrerPolicy = 'no-referrer';
+  frame.setAttribute('loading', 'eager');
+  frame.setAttribute('allowfullscreen', 'true');
+  const container = document.getElementById('dashboard-container');
+  container.replaceChildren(frame);
+})();
 </script>
-  </body>
+</body>
 </html>
